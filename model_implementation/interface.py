@@ -590,8 +590,8 @@ def main():
                         help='Broj predikcija za prikupiti')
     parser.add_argument('--replay', type=str, default=None,
                         help='Replay iz spremljene NDJSON datoteke umjesto MQTT-a')
-    parser.add_argument('--broker', default='192.168.1.100', help='MQTT broker')
-    parser.add_argument('--port', type=int, default=1883, help='MQTT port')
+    parser.add_argument('--broker', default='192.168.0.100', help='MQTT broker')
+    parser.add_argument('--port', type=int, default=1884, help='MQTT port')
     parser.add_argument('--topic', default='sensor/mpb/1', help='MQTT topic')
 
     args = parser.parse_args()

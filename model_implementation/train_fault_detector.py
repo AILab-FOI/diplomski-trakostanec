@@ -104,18 +104,22 @@ def load_ndjson(putanja, znacajke, omjeri):
 
 
 def load_normal_data():
-    """Ucitava sve normalne (ispravne) podatke za sve napone."""
-    podaci = []
+    """Ucitava normalne podatke i dijeli svaku datoteku 80/20 prije spajanja.
+    Vraca (lista_trening_segmenata, lista_test_segmenata) - po jedan segment po datoteci,
+    da prozori ne prelaze granicu izmedju razlicitih naponskih razina."""
+    trening, test = [], []
     for napon, lista_datoteka in NORMAL_FILES.items():
         for naziv_datoteke in lista_datoteka:
             putanja = os.path.join(DATA_DIR, naziv_datoteke)
             if os.path.exists(putanja):
                 niz = load_ndjson(putanja, RAW_FEATURES, RATIO_DEFS)
-                podaci.append(niz)
-                print(f"Normalni {napon}: {naziv_datoteke} -> {len(niz)} uzoraka")
+                n_train = int(len(niz) * TRAIN_RATIO)
+                trening.append(niz[:n_train])
+                test.append(niz[n_train:])
+                print(f"Normalni {napon}: {naziv_datoteke} -> trening={n_train}, test={len(niz)-n_train}")
             else:
                 print(f"ERROR: {naziv_datoteke} nije pronadena")
-    return np.concatenate(podaci, axis=0) if podaci else np.array([])
+    return trening, test
 
 
 def load_fault_data():
@@ -340,8 +344,9 @@ def main():
 
     # -- 1. Ucitavanje podataka -------------------------------------------
     print("\n[1/5] Ucitavanje podataka ...")
-    normalni_podaci = load_normal_data()
-    print(f"Ukupno normalnih uzoraka: {len(normalni_podaci)}")
+    trening_normalni_segmenti, test_normalni_segmenti = load_normal_data()
+    print(f"Ukupno normalnih uzoraka: trening={sum(len(s) for s in trening_normalni_segmenti)}, "
+          f"test={sum(len(s) for s in test_normalni_segmenti)}")
 
     podaci_kvarova = load_fault_data()
 
@@ -352,7 +357,7 @@ def main():
     podaci_skokova = podaci_kvarova.pop('voltage_spike', np.array([]))
     print(f"Naponski skokovi (referentne brojke): {len(podaci_skokova)}")
 
-    if len(normalni_podaci) == 0:
+    if len(trening_normalni_segmenti) == 0:
         print("ERROR: Nisu ucitani normalni podaci")
         return
 
@@ -369,13 +374,17 @@ def main():
     lista_trening_prozora, lista_trening_oznaka = [], []
     lista_test_prozora, lista_test_oznaka = [], []
 
-    # Normalna klasa
-    broj_trening_uzoraka = int(len(normalni_podaci) * TRAIN_RATIO)
-    trening_podaci = normalni_podaci[:broj_trening_uzoraka]
-    test_podaci = normalni_podaci[broj_trening_uzoraka:]
-
-    trening_prozori = make_windows(trening_podaci, WINDOW_SIZE, stride=1)
-    test_prozori = make_windows(test_podaci, WINDOW_SIZE, stride=1)
+    # Normalna klasa: prozori se prave po segmentu da ne prelaze granicu naponskih razina
+    trening_prozori = np.concatenate(
+        [make_windows(seg, WINDOW_SIZE, stride=1)
+         for seg in trening_normalni_segmenti if len(seg) >= WINDOW_SIZE],
+        axis=0
+    )
+    test_prozori = np.concatenate(
+        [make_windows(seg, WINDOW_SIZE, stride=1)
+         for seg in test_normalni_segmenti if len(seg) >= WINDOW_SIZE],
+        axis=0
+    )
 
     lista_trening_prozora.append(trening_prozori)
     lista_trening_oznaka.append(np.full(len(trening_prozori), CLASS_TO_IDX['normal'], dtype=np.int64))

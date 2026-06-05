@@ -13,6 +13,7 @@ import json
 import os
 import time
 import traceback
+from collections import deque
 
 import numpy as np
 import lightgbm as lgb
@@ -76,7 +77,7 @@ class VoltageFaultPredictor:
         self.spike_cooldown_samples = int(op['spike_cooldown_samples'])
         self.ml_strong_fault_conf = float(op['ml_strong_fault_confidence'])
 
-        self.buffer = []
+        self.buffer = deque(maxlen=self.window_size)
 
         # klizajuci spremnik osnove za detekciju skokova ovisnu o kontekstu.
         # Drzi sirove vektore znacajki nedavnih uzoraka. Outliere ce ionako
@@ -376,7 +377,7 @@ class VoltageFaultPredictor:
         if len(self.buffer) < self.window_size:
             return None
 
-        prozor = np.array(self.buffer[-self.window_size:], dtype=np.float32)
+        prozor = np.array(self.buffer, dtype=np.float32)
         rezultat = self.predict(prozor)
 
         voltage, v_conf, fault, f_conf, detail = rezultat
@@ -386,7 +387,7 @@ class VoltageFaultPredictor:
         # se prikazuju kao skokovi ali ne pokrecu ponovni reset.
         if (fault == 'voltage_spike' and
                 (self._sample_count - self._last_spike_clear) > self.spike_cooldown_samples):
-            self.buffer = []
+            self.buffer = deque(maxlen=self.window_size)
             self._last_spike_clear = self._sample_count
 
         return rezultat

@@ -269,11 +269,11 @@ class VoltageFaultPredictor:
         polovica = window_np.shape[0] // 2
         prvi_median = float(np.median(v_rms_stupac[:polovica]))
         drugi_median = float(np.median(v_rms_stupac[polovica:]))
+        ramp_ratio = 0.0
+        is_v_rms_ramp = False
         if prvi_median > self.spike_v_rms_gate and drugi_median > self.spike_v_rms_gate:
             ramp_ratio = abs(drugi_median - prvi_median) / max(prvi_median, drugi_median)
             is_v_rms_ramp = ramp_ratio > self.spike_ramp_ratio
-        else:
-            is_v_rms_ramp = False
 
         # ---- Kombiniranje strategija ----
         # A/B/C trebaju da se barem 2 slozu za robusnu detekciju skoka.
@@ -291,7 +291,7 @@ class VoltageFaultPredictor:
             'jump_step': jump_step,
             'baseline_outlier_features': baseline_score,
             'baseline_used': baseline_used,
-            'v_rms_ramp_ratio': float(ramp_ratio) if prvi_median > self.spike_v_rms_gate and drugi_median > self.spike_v_rms_gate else 0.0,
+            'v_rms_ramp_ratio': float(ramp_ratio),
             'triggered': {
                 'brief_outlier': is_brief_outlier,
                 'sudden_jump': is_sudden_jump,

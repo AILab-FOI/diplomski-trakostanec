@@ -1,0 +1,253 @@
+[
+    {
+        "id": "e208a890da93e4a7",
+        "type": "tab",
+        "label": "MPB-SDG",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "3a015e366a208b29",
+        "type": "http request",
+        "z": "e208a890da93e4a7",
+        "name": "",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 630,
+        "y": 120,
+        "wires": [
+            [
+                "6b1b6bd733e9950f",
+                "75c434e8c5446f7c"
+            ]
+        ]
+    },
+    {
+        "id": "2ac5f7bf786c6a02",
+        "type": "inject",
+        "z": "e208a890da93e4a7",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "1",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "1",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 190,
+        "y": 120,
+        "wires": [
+            [
+                "33c03181a04b1c99"
+            ]
+        ]
+    },
+    {
+        "id": "33c03181a04b1c99",
+        "type": "function",
+        "z": "e208a890da93e4a7",
+        "name": "function 4",
+        "func": "let device_ip = \"127.0.0.1:19005\";\nlet master = 1;\nlet port = 2;\n\nvar indexes = [4555, 4477, 23, 22, 4480, 4356, 36, 4352, 4435, 4438, 4441, 4478, 4483, 4486, 4489, 4492, 4495, 4498, 4501, 4504, 4507, 4549, 4552, 18, 21, 4534, 4536];\n\nlet messages = indexes.map(index => {\n    let url = `http://${device_ip}/iolink/v1/devices/master${master}port${port}/parameters/${index}/value?format=iodd`; \n    return {\n        url: url,\n        parameter: index,\n        headers: {\n            \"Content-Type\": \"application/json\"\n        }\n    };\n});\n\nnode.status({ fill: \"green\", shape: \"dot\", text: \"Generated URLs for all indexes\" });\nreturn [messages]; \n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 380,
+        "y": 120,
+        "wires": [
+            [
+                "3a015e366a208b29"
+            ]
+        ]
+    },
+    {
+        "id": "0c52b9c2d486b44a",
+        "type": "debug",
+        "z": "e208a890da93e4a7",
+        "name": "debug 6",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1080,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "6b1b6bd733e9950f",
+        "type": "function",
+        "z": "e208a890da93e4a7",
+        "name": "function 6",
+        "func": "var data = global.get(\"mpbdata\") || {}\n\nif(msg.statusCode != 200) return null;\n\nif (msg.parameter == 4492) {\n  data.skewness_x = msg.payload.X.value\n  data.skewness_y = msg.payload.Y.value\n  data.skewness_z = msg.payload.Z.value\n  global.set(\"mpbdata\", data)\n  global.set(\"date\", Date.now())\n}\n\nelse if (msg.parameter == 4495) {\n\n  data.kurtosis_x = msg.payload.X.value\n  data.kurtosis_y = msg.payload.Y.value\n  data.kurtosis_z = msg.payload.Z.value\n\n  global.set(\"mpbdata\", data)\n  global.set(\"date\", Date.now());\n}\n\nelse if (msg.parameter == 4504) {\n\n  data.crest_fct_x = msg.payload.X.value\n  data.crest_fct_y = msg.payload.Y.value\n  data.crest_fct_z = msg.payload.Z.value\n\n  global.set(\"mpbdata\", data)\n  global.set(\"date\", Date.now());\n}\n\nelse if (msg.parameter == 4507) {\n\n  data.impulse_factor_x = msg.payload.X.value\n  data.impulse_factor_y = msg.payload.Y.value\n  data.impulse_factor_z = msg.payload.Z.value;\n\n  global.set(\"mpbdata\", data)\n  global.set(\"date\", Date.now());\n}\n\nelse if (msg.parameter == 4552) {\n\n  data.fund_peak_frequency = msg.payload.Frequency.value;\n  data.fund_peak_amplitude = msg.payload.Amplitude.value;\n\n  global.set(\"mpbdata\", data)\n  global.set(\"date\", Date.now());\n}\n\nelse if (msg.parameter == 4549) {\n\n  data.dom_peak_frequency = msg.payload.Frequency.value;\n  data.dom_peak_amplitude = msg.payload.Amplitude.value;\n\n  global.set(\"mpbdata\", data)\n  global.set(\"date\", Date.now());\n}\n\nelse if (msg.parameter == 4501) {\n\n  data.shape_fct_x = msg.payload.X.value\n  data.shape_fct_y = msg.payload.Y.value\n  data.shape_fct_z = msg.payload.Z.value\n\n  global.set(\"mpbdata\", data)\n  global.set(\"date\", Date.now());\n}\n\nelse if (msg.parameter == 4498) {\n\n  data.peak_peak_x = msg.payload.X.value\n  data.peak_peak_y = msg.payload.Y.value\n  data.peak_peak_z = msg.payload.Z.value\n\n  global.set(\"mpbdata\", data)\n  global.set(\"date\", Date.now());\n}\n\n\nelse if (msg.parameter == 4555) {\n  for (let i = 1; i <= 16; i++) {\n    data[\"peak_\" + i + \"_frequency\"] = msg.payload[\"Frequency_peak_\" + i].value;\n    data[\"peak_\" + i + \"_amplitude\"] = msg.payload[\"Amplitude_peak_\" + i].value;\n  }\n  global.set(\"mpbdata\", data)\n  global.set(\"date\", Date.now());\n}\n\nelse if (msg.parameter === 4438) {\n  data.last_shock_x = msg.payload.X.value;\n  data.last_shock_y = msg.payload.Y.value;\n  data.last_shock_z = msg.payload.Z.value;\n  data.last_shock_timestamp = msg.payload.Timestamp.value;\n  global.set(\"mpbdata\", data)\n  global.set(\"date\", Date.now())\n}\n\nelse if (msg.parameter === 4441) {\n  data.strongest_shock_x = msg.payload.X.value;\n  data.strongest_shock_y = msg.payload.Y.value;\n  data.strongest_shock_z = msg.payload.Z.value;\n  data.strongest_shock_timestamp = msg.payload.Timestamp.value;\n  global.set(\"mpbdata\", data)\n  global.set(\"date\", Date.now())\n}\n\nelse if (msg.parameter === 4478) {\n  data.bandpass_lower_limit = msg.payload.Lower_Limit.value;\n  data.bandpass_upper_limit = msg.payload.Upper_limit.value;\n\n  global.set(\"mpbdata\", data)\n  global.set(\"date\", Date.now())\n}\n\nelse if (msg.parameter === 4483) {\n  data.a_rms_x = msg.payload.X.value;\n  data.a_rms_y = msg.payload.Y.value;\n  data.a_rms_z = msg.payload.Z.value;\n  data.a_rms_magnitude = msg.payload.Magnitude.value;\n\n  global.set(\"mpbdata\", data)\n  global.set(\"date\", Date.now())\n}\n\nelse if (msg.parameter === 4486) {\n\n  data.v_rms_x = msg.payload.X.value;\n  data.v_rms_y = msg.payload.Y.value;\n  data.v_rms_z = msg.payload.Z.value;\n  data.v_rms_magnitude = msg.payload.Magnitude.value;\n\n  global.set(\"mpbdata\", data)\n  global.set(\"date\", Date.now())\n}\n\nelse if (msg.parameter === 4489) {\n\n  data.variance_x = msg.payload.X.value;\n  data.variance_y = msg.payload.Y.value;\n  data.variance_z = msg.payload.Z.value;\n\n  global.set(\"mpbdata\", data)\n  global.set(\"date\", Date.now())\n}\n\nelse if (msg.parameter === 4356) {\n  data.operating_hours = msg.payload.Total.value;\n  data.hours_since_reset = msg.payload.Since_last_reset.value;\n  data.hours_since_startup = msg.payload.Since_startup.value;\n  global.set(\"mpbdata\", data)\n  global.set(\"date\", Date.now())\n}\n\nelse if (msg.parameter == 4435) {\n  data.shock_threshold = msg.payload.value\n  global.set(\"mpbdata\", data)\n  global.set(\"date\", Date.now())\n}\n\nelse if (msg.parameter == 4477) {\n  data.spectrum_axis = msg.payload.Signal_axis.value\n  data.block_length = msg.payload.Block_length.value\n  data.spectrum_signal_type = msg.payload.Signal_type.value\n  data.spectrum_averaging_number_blocks = msg.payload.Averaging_number_blocks.value\n  global.set(\"mpbdata\", data)\n  global.set(\"date\", Date.now())\n}\n\n\nelse if (msg.parameter === 4352) {\n  data.activity_detection = msg.payload.value;\n\n  data.temperature = msg.payload.Current_temperature.value;\n  data.temperature_max = msg.payload.Max__temperature_all_time.value;\n  data.temperature_min = msg.payload.Min__temperature_all_time.value;\n  data.temperature_max_since_last_reset = msg.payload.Max__temperature_since_last_reset.value;\n  data.temperature_min_since_last_reset = msg.payload.Min__temperature_since_last_reset.value;\n  global.set(\"mpbdata\", data)\n  global.set(\"date\", Date.now())\n\n}\n\nelse if (msg.parameter === 4480) {\n  data.activity_detection = msg.payload.value;\n  global.set(\"mpbdata\", data)\n  global.set(\"date\", Date.now())\n}\n\nelse if (msg.parameter === 4534) {\n  data.severity_zone = msg.payload.value;\n  global.set(\"mpbdata\", data)\n  global.set(\"date\", Date.now())\n}\n\nelse if (msg.parameter === 4536) {\n  data.severity_zone_boundary_A_B = msg.payload.Severity_zone_boundary_A_B.value;\n  data.severity_zone_boundary_B_C = msg.payload.Severity_zone_boundary_B_C.value;\n  data.severity_zone_boundary_C_D = msg.payload.Severity_zone_boundary_C_D.value;\n\n  global.set(\"mpbdata\", data)\n  global.set(\"date\", Date.now())\n}\n\n\nelse if (msg.parameter === 36) {\n  data.device_status = msg.payload.value\n  global.set(\"mpbdata\", data)\n  global.set(\"date\", Date.now())\n}\n\nelse if (msg.parameter == 21) {\n  data.serial_number = msg.payload.value;\n  global.set(\"mpbdata\", data)\n  global.set(\"date\", Date.now())\n}\n\nelse if (msg.parameter == 22) {\n  data.hardware_version = msg.payload.value;\n  global.set(\"mpbdata\", data)\n  global.set(\"date\", Date.now())\n}\n\nelse if (msg.parameter === 23) {\n  data.firmware_version = msg.payload.value;\n  global.set(\"mpbdata\", data)\n  global.set(\"date\", Date.now())\n}\n\nelse if (msg.parameter == 18) {\n  data.device_name = msg.payload.value\n  data.product_name = msg.payload.value\n  global.set(\"mpbdata\", data)\n  global.set(\"date\", Date.now())\n}\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 840,
+        "y": 120,
+        "wires": [
+            [
+                "0c52b9c2d486b44a"
+            ]
+        ]
+    },
+    {
+        "id": "cf8fa75fea129c14",
+        "type": "inject",
+        "z": "e208a890da93e4a7",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "1",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 330,
+        "y": 420,
+        "wires": [
+            [
+                "b0ac005f852c0371"
+            ]
+        ]
+    },
+    {
+        "id": "b0ac005f852c0371",
+        "type": "function",
+        "z": "e208a890da93e4a7",
+        "name": "function 7",
+        "func": "var startMs = global.get(\"date\");\nvar now = Date.now();\nconst elapsedMs = now - startMs;\nnode.status({ fill: \"green\", shape: \"dot\", text: \"Elapsed \" + elapsedMs });\nif (elapsedMs >= 3000) return null;      // compare to 5 seconds\n\nvar data = global.get(\"mpbdata\") || null;\nmsg.payload = data;\nif (msg.payload != null) return msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 530,
+        "y": 420,
+        "wires": [
+            [
+                "3b1605740b83a0ad",
+                "7683a02afce9e6d2"
+            ]
+        ]
+    },
+    {
+        "id": "3b1605740b83a0ad",
+        "type": "debug",
+        "z": "e208a890da93e4a7",
+        "name": "debug 7",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 780,
+        "y": 480,
+        "wires": []
+    },
+    {
+        "id": "7683a02afce9e6d2",
+        "type": "mqtt out",
+        "z": "e208a890da93e4a7",
+        "name": "",
+        "topic": "sensor/mpb/1",
+        "qos": "0",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "c61612f7d9d25cc1",
+        "x": 800,
+        "y": 420,
+        "wires": []
+    },
+    {
+        "id": "75c434e8c5446f7c",
+        "type": "debug",
+        "z": "e208a890da93e4a7",
+        "name": "debug 1",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 840,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "c61612f7d9d25cc1",
+        "type": "mqtt-broker",
+        "name": "",
+        "broker": "host.docker.internal",
+        "port": "1884",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    }
+]

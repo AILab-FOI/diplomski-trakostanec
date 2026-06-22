@@ -356,15 +356,26 @@
   "n_features_per_view": 240,
   "n_lgb_features": 960,
   "test_accuracy": 1.0,
-  "voltage_spike_thresholds": {
-    "a_rms_baseline_threshold": 0.15,
-    "peak_peak_jump_threshold": 2.014099597930908,
-    "a_rms_mean": 0.1753675490617752,
-    "a_rms_std": 0.11528221517801285,
-    "pp_min": 1.2206361293792725,
-    "pp_max": 14.786962509155273,
-    "pp_jump_mean": 1.3427330255508423,
-    "pp_jump_max": 9.807572364807129,
-    "note": "Calibrated from 499 voltage spike samples"
+  "spike_detection": {
+    "data_derived": {
+      "a_rms_mean": 0.1753675490617752,
+      "a_rms_std": 0.11528221517801285,
+      "pp_min": 1.2206361293792725,
+      "pp_max": 14.786962509155273,
+      "pp_jump_mean": 1.3427330255508423,
+      "pp_jump_max": 9.807572364807129,
+      "note": "Calibrated from 499 voltage spike samples"
+    },
+    "operational_thresholds": {
+      "mad_zscore_threshold": 5.0,
+      "rel_change_threshold": 2.5,
+      "baseline_zscore_threshold": 6.0,
+      "v_rms_gate": 0.2,
+      "ramp_ratio_threshold": 0.25,
+      "baseline_min_samples": 20,
+      "baseline_buffer_size": 50,
+      "spike_cooldown_samples": 20,
+      "ml_strong_fault_confidence": 0.75
+    }
   }
 }
